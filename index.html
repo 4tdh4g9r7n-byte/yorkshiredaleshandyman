@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
   <style>
     /* Materials question on the quote form */
+    .quote-form #materialsBox[hidden] { display: none; }
     .quote-form .ydh-choices { border: 0; margin: 0; padding: 0; min-width: 0; }
     .quote-form .ydh-choices legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     .quote-form .ydh-choices label { display: flex; align-items: center; gap: 10px; font-weight: 400; padding: 8px 0; }
@@ -440,8 +441,8 @@
 
             <div class="form-field full">
               <label for="jobSize">How big is the job? (optional)</label>
-              <span class="hint">Rough sizes or numbers are fine, for example room size, number of shelves or name of the furniture and shop.</span>
-              <input id="jobSize" name="jobSize" type="text" />
+              <span class="hint">Please give sizes where you can, such as the number of rooms, dimensions and measurements. Rough is fine.</span>
+              <textarea id="jobSize" name="jobSize" rows="4" placeholder="e.g. 2 bedrooms to paint, each about 4m x 3m. Shelves 1m wide."></textarea>
             </div>
 
             <fieldset class="form-field full ydh-choices">
@@ -452,9 +453,15 @@
               <label><input type="radio" name="materials" value="Not sure" /> Not sure</label>
             </fieldset>
 
+            <div class="form-field full" id="materialsBox" hidden>
+              <label for="materialsList">Which materials have you got?</label>
+              <textarea id="materialsList" name="materialsList" rows="3" placeholder="e.g. 5 litres of white paint, shelves and brackets"></textarea>
+            </div>
+
             <div class="form-field full">
               <label for="preferredDates">When would suit you? (optional)</label>
               <input id="preferredDates" name="preferredDates" type="text" />
+              <span class="hint">To be confirmed once booked.</span>
             </div>
 
             <div class="form-field full">
@@ -831,6 +838,22 @@
       }
       setInterval(tidy, 400);
       window.addEventListener("load", tidy);
+    })();
+  </script>
+  <script>
+    /* Shows the "which materials" box when the customer has some or all of them */
+    (function () {
+      var form = document.querySelector("[data-quote-form]");
+      var box = document.getElementById("materialsBox");
+      if (!form || !box) return;
+      function update() {
+        var picked = form.querySelector('[name="materials"]:checked');
+        var show = !!picked && (picked.value === "Yes" || picked.value === "Some of them");
+        box.hidden = !show;
+        box.querySelector("textarea").disabled = !show;
+      }
+      form.addEventListener("change", update);
+      update();
     })();
   </script>
   <script src="./app.js" defer></script>
